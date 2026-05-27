@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hot Puff Catering – Quotation & Invoice System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --brown:#46332F; --cream:#FDF2CF; --brown-light:#6b4f4a; --brown-dark:#2e1f1c; --cream-dark:#f0e0a0; --cream-light:#fffdf0; }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body { font-family:'Lato',sans-serif; background-color:var(--cream-light); min-height:100vh; color:var(--brown-dark); }
+        .page { display:none; } .page.active { display:block; }
+        /* NAVBAR */
+        .navbar { background:var(--brown); padding:0; box-shadow:0 4px 20px rgba(46,31,28,0.35); position:sticky; top:0; z-index:1000; }
+        .navbar-inner { display:flex; align-items:center; justify-content:space-between; padding:10px 32px; flex-wrap:wrap; gap:8px; }
+        .brand-logo { display:flex; align-items:center; gap:14px; text-decoration:none; }
+        .logo-svg-wrap { width:58px; height:58px; background:var(--cream); border-radius:14px; display:flex; align-items:center; justify-content:center; padding:6px; box-shadow:0 2px 8px rgba(0,0,0,0.25); flex-shrink:0; }
+        .logo-svg-wrap svg { width:100%; height:100%; }
+        .brand-name { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; color:var(--cream); letter-spacing:1px; }
+        .brand-tag { font-size:11px; color:var(--cream-dark); letter-spacing:3px; text-transform:uppercase; margin-top:2px; }
+        .navbar-actions { display:flex; gap:10px; align-items:center; }
+        .btn-nav { background:rgba(253,242,207,0.12); border:1.5px solid rgba(253,242,207,0.5); color:var(--cream); border-radius:8px; padding:8px 18px; font-size:13px; font-weight:700; cursor:pointer; transition:all .2s; font-family:'Lato',sans-serif; display:inline-flex; align-items:center; gap:7px; }
+        .btn-nav:hover { background:rgba(253,242,207,0.22); border-color:var(--cream); }
+        .btn-nav.active-page { background:var(--cream); color:var(--brown); border-color:var(--cream); }
+        /* HERO */
+        .hero { padding:52px 32px 44px; text-align:center; position:relative; overflow:hidden; }
+        .hero-q { background:linear-gradient(135deg, var(--brown) 0%, #5c3d37 60%, var(--brown-light) 100%); }
+        .hero-i { background:linear-gradient(135deg, var(--brown) 0%, #5c3d37 60%, var(--brown-light) 100%); }
+        .hero::before { content:''; position:absolute; inset:0; background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none'%3E%3Cg fill='%23FDF2CF' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E"); }
+        .hero-content { position:relative; z-index:1; }
+        .hero h1 { font-family:'Playfair Display',serif; font-size:42px; font-weight:700; color:var(--cream); letter-spacing:1px; margin-bottom:10px; }
+        .hero h1 span { color:var(--cream-dark); font-style:italic; }
+        .hero p { color:rgba(253,242,207,0.8); font-size:16px; letter-spacing:2px; text-transform:uppercase; font-weight:300; }
+        .hero-divider { width:80px; height:2px; background:var(--cream-dark); margin:16px auto; border-radius:2px; }
+        /* MAIN */
+        .main-wrap { max-width:1100px; margin:0 auto; padding:36px 24px 60px; }
+        /* CARDS */
+        .card-section { background:#fff; border:1px solid rgba(70,51,47,0.10); border-radius:18px; padding:32px; margin-bottom:28px; box-shadow:0 4px 24px rgba(46,31,28,0.06); position:relative; }
+        .card-section::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--brown),var(--brown-light)); border-radius:18px 18px 0 0; }
+        .card-section.inv::before { background:linear-gradient(90deg,#1b4332,#2d6a4f); }
+        .section-header { display:flex; align-items:center; gap:12px; margin-bottom:24px; padding-bottom:14px; border-bottom:1px dashed rgba(70,51,47,0.15); }
+        .section-icon { width:42px; height:42px; background:var(--brown); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--cream); font-size:17px; flex-shrink:0; }
+        .section-icon.inv { background:var(--brown); }
+        .section-title { font-family:'Playfair Display',serif; font-size:20px; font-weight:600; color:var(--brown); }
+        /* FORMS */
+        .form-label { font-size:12px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--brown-light); margin-bottom:6px; display:block; }
+        .form-control, .form-select { border:1.5px solid rgba(70,51,47,0.18); border-radius:10px; padding:10px 14px; font-family:'Lato',sans-serif; font-size:14px; color:var(--brown-dark); transition:border-color .2s,box-shadow .2s; background-color:var(--cream-light); width:100%; }
+        .form-control:focus, .form-select:focus { border-color:var(--brown); box-shadow:0 0 0 3px rgba(70,51,47,0.10); background-color:#fff; outline:none; }
+        /* FOOD TABLE */
+        .food-table-wrap { overflow-x:auto; border-radius:12px; }
+        .food-tbl { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
+        .food-tbl thead th { background:var(--brown); color:var(--cream); padding:12px 14px; font-weight:700; letter-spacing:.5px; font-size:12px; text-transform:uppercase; border:none; }
+        .food-tbl thead th:first-child { border-radius:10px 0 0 0; } .food-tbl thead th:last-child { border-radius:0 10px 0 0; }
+        .food-tbl.inv thead th { background:var(--brown); }
+        .food-tbl tbody tr:nth-child(odd) { background:rgba(253,242,207,0.25); }
+        .food-tbl tbody tr:hover { background:rgba(253,242,207,0.55); }
+        .food-tbl tbody td { padding:10px; border-bottom:1px solid rgba(70,51,47,0.08); vertical-align:middle; }
+        .food-tbl .form-control, .food-tbl .form-select { border-radius:8px; font-size:13px; padding:7px 10px; }
+        /* BUTTONS */
+        .btn-primary-hp { background:var(--brown); color:var(--cream); border:none; border-radius:10px; padding:11px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-primary-hp:hover { background:var(--brown-light); transform:translateY(-1px); box-shadow:0 5px 14px rgba(70,51,47,0.25); }
+        .btn-inv { background:var(--brown); } .btn-inv:hover { background:var(--brown-light) !important; }
+        .btn-outline-hp { background:transparent; color:var(--brown); border:2px solid var(--brown); border-radius:10px; padding:9px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-outline-hp:hover { background:var(--brown); color:var(--cream); transform:translateY(-1px); }
+        .btn-success-hp { background:var(--brown); color:var(--cream); border:none; border-radius:10px; padding:11px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-success-hp:hover { background:var(--brown-light); transform:translateY(-1px); }
+        .btn-success-hp:hover { background:#1b4332; transform:translateY(-1px); }
+        .btn-warning-hp { background:#e67e22; color:#fff; border:none; border-radius:10px; padding:11px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-warning-hp:hover { background:#d35400; transform:translateY(-1px); }
+        .btn-info-hp { background:#2980b9; color:#fff; border:none; border-radius:10px; padding:11px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-info-hp:hover { background:#1a5276; transform:translateY(-1px); }
+        .btn-secondary-hp { background:#6c757d; color:#fff; border:none; border-radius:10px; padding:11px 22px; font-family:'Lato',sans-serif; font-size:14px; font-weight:700; cursor:pointer; transition:all .2s; display:inline-flex; align-items:center; gap:8px; }
+        .btn-secondary-hp:hover { background:#495057; }
+        .btn-danger-sm { background:#c0392b; color:white; border:none; border-radius:7px; padding:6px 11px; font-size:12px; cursor:pointer; transition:all .15s; }
+        .btn-danger-sm:hover { background:#922b21; }
+        /* TOTALS */
+        .totals-box { border-radius:14px; padding:24px 28px; color:var(--cream); }
+        .totals-box-q { background:linear-gradient(135deg,var(--brown) 0%,#5c3d37 100%); }
+        .totals-box-i { background:linear-gradient(135deg, var(--brown) 0%, #5c3d37 100%); }
+        .totals-row { display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid rgba(253,242,207,0.15); }
+        .totals-row:last-child { border-bottom:none; }
+        .totals-label { font-size:14px; opacity:.85; }
+        .totals-val { font-weight:700; font-size:15px; }
+        .totals-grand .totals-label { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; opacity:1; }
+        .totals-grand .totals-val { font-family:'Playfair Display',serif; font-size:22px; color:var(--cream-dark); }
+        .disc-wrap { display:flex; align-items:center; gap:8px; }
+        .disc-wrap input { width:110px; background:rgba(253,242,207,0.15); border:1px solid rgba(253,242,207,0.3); color:var(--cream); border-radius:8px; padding:5px 10px; font-size:14px; text-align:right; }
+        .disc-wrap input:focus { outline:none; border-color:var(--cream-dark); }
+        .action-row { display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin:10px 0 30px; }
+        /* DOC PREVIEW */
+        .doc-preview { display:none; background:#fff; border-radius:18px; box-shadow:0 8px 40px rgba(46,31,28,0.12); overflow:hidden; position:relative; }
+        .doc-header { padding:32px 40px; display:flex; justify-content:space-between; align-items:flex-start; gap:20px; }
+        .doc-header-q { background:var(--brown); }
+        .doc-header-i { background:var(--brown); }
+        .doc-logo-area { display:flex; align-items:center; gap:16px; }
+        .doc-logo-box { width:70px; height:70px; background:var(--cream); border-radius:14px; display:flex; align-items:center; justify-content:center; padding:8px; }
+        .doc-logo-box svg { width:100%; height:100%; }
+        .doc-company h2 { font-family:'Playfair Display',serif; color:var(--cream); font-size:26px; font-weight:700; letter-spacing:1px; }
+        .doc-company p { color:rgba(253,242,207,0.75); font-size:13px; line-height:1.7; margin:0; }
+        .doc-meta { text-align:right; }
+        .doc-meta h3 { font-family:'Playfair Display',serif; color:var(--cream-dark); font-size:22px; font-weight:700; letter-spacing:3px; }
+        .doc-meta p { color:rgba(253,242,207,0.75); font-size:13px; margin:2px 0; }
+        .doc-meta strong { color:var(--cream); }
+        .doc-body { padding:36px 40px; }
+        .doc-divider { height:1px; background:rgba(70,51,47,0.1); margin:24px 0; }
+        .doc-section-label { font-size:10px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:var(--brown-light); margin-bottom:10px; }
+        .doc-cust-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px 32px; }
+        .doc-cust-item { display:flex; gap:8px; font-size:14px; }
+        .doc-cust-item strong { color:var(--brown); min-width:110px; }
+        .doc-table { width:100%; border-collapse:collapse; font-size:14px; }
+        .doc-table thead th { background:var(--brown); color:var(--cream); padding:11px 14px; font-size:12px; font-weight:700; letter-spacing:.5px; text-transform:uppercase; }
+        .doc-table.inv thead th { background:var(--brown); }
+        .doc-table thead th:first-child { border-radius:8px 0 0 0; } .doc-table thead th:last-child { border-radius:0 8px 0 0; text-align:right; }
+        .doc-table tbody td { padding:10px 14px; border-bottom:1px solid rgba(70,51,47,0.08); font-size:14px; }
+        .doc-table tbody td:last-child { text-align:right; font-weight:700; color:var(--brown); }
+        .doc-table tbody tr:nth-child(odd) { background:rgba(253,242,207,0.2); }
+        .doc-totals-wrap { display:flex; justify-content:flex-end; margin-top:24px; }
+        .doc-totals-tbl { min-width:300px; }
+        .doc-totals-tbl tr td { padding:7px 0; font-size:14px; }
+        .doc-totals-tbl tr td:first-child { color:#666; }
+        .doc-totals-tbl tr td:last-child { text-align:right; font-weight:700; color:var(--brown-dark); }
+        .doc-grand-row td { border-top:2px solid var(--brown); padding-top:12px !important; font-family:'Lato',sans-serif; font-size:14px !important; font-weight:700; color:var(--brown) !important; }
+        .doc-sigs { display:grid; grid-template-columns:1fr 1fr; gap:40px; margin-top:50px; }
+        .doc-sig-box { text-align:center; }
+        .doc-sig-line { border-top:2px solid #333; margin:0 auto 10px; width:180px; }
+        .doc-sig-name { font-weight:700; font-size:14px; margin-top:8px; }
+        .doc-sig-role { color:#777; font-size:12px; }
+        .doc-sig-brand { color:var(--brown); font-weight:700; font-size:12px; }
+        .doc-footer { padding:18px 40px; text-align:center; }
+        .doc-footer-q { background:var(--cream); border-top:3px solid var(--cream-dark); }
+        .doc-footer-i { background:var(--cream); border-top:3px solid var(--cream-dark); }
+        .doc-footer p { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; }
+        .doc-footer small { font-size:12px; display:block; margin-top:3px; }
+        /* WATERMARK */
+        .watermark { display:none; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) rotate(-35deg); font-family:'Playfair Display',serif; font-size:72px; font-weight:700; letter-spacing:6px; pointer-events:none; z-index:10; text-transform:uppercase; white-space:nowrap; }
+        .watermark.advance { color:rgba(230,126,34,0.20); display:block; }
+        .watermark.fullpaid { color:rgba(45,106,79,0.20); display:block; }
+        /* FOOTER */
+        .site-footer { background:var(--brown-dark); padding:0; margin-top:60px; }
+        .footer-top { background:var(--brown); padding:36px 40px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:24px; border-top:3px solid var(--cream-dark); }
+        .footer-brand { display:flex; align-items:center; gap:14px; }
+        .footer-logo-box { width:52px; height:52px; background:var(--cream); border-radius:12px; display:flex; align-items:center; justify-content:center; padding:6px; flex-shrink:0; }
+        .footer-logo-box svg { width:100%; height:100%; }
+        .footer-brand-text .fn { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--cream); }
+        .footer-brand-text .ft { font-size:10px; color:var(--cream-dark); letter-spacing:3px; text-transform:uppercase; }
+        .footer-contact { display:flex; flex-direction:column; gap:5px; font-size:13px; color:rgba(253,242,207,0.7); }
+        .footer-contact span { display:flex; align-items:center; gap:8px; }
+        .footer-contact i { color:var(--cream-dark); width:14px; }
+        .footer-tagline { font-family:'Playfair Display',serif; font-style:italic; font-size:15px; color:var(--cream-dark); text-align:right; }
+        .footer-tagline small { display:block; font-family:'Lato',sans-serif; font-style:normal; font-size:11px; color:rgba(253,242,207,0.45); letter-spacing:2px; text-transform:uppercase; margin-top:4px; }
+        .footer-bottom { background:var(--brown-dark); padding:16px 40px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+        .footer-copy { font-size:12px; color:rgba(253,242,207,0.4); }
+        .footer-dev { display:flex; align-items:center; gap:10px; }
+        .footer-dev-label { color:rgba(253,242,207,0.4); font-size:11px; letter-spacing:1px; text-transform:uppercase; }
+        .footer-dev-name { display:flex; align-items:center; gap:8px; background:rgba(253,242,207,0.07); border:1px solid rgba(253,242,207,0.12); border-radius:50px; padding:5px 14px 5px 8px; color:var(--cream); font-weight:700; font-size:13px; }
+        .footer-dev-name:hover { background:rgba(253,242,207,0.13); }
+        .dev-avatar { width:26px; height:26px; background:linear-gradient(135deg,var(--brown-light),var(--cream-dark)); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:900; color:var(--brown-dark); flex-shrink:0; }
+        .footer-dots { display:flex; gap:5px; } .footer-dots span { width:4px; height:4px; border-radius:50%; background:rgba(253,242,207,0.2); }
+        .footer-dots span:nth-child(2) { background:rgba(253,242,207,0.35); } .footer-dots span:nth-child(3) { background:var(--cream-dark); opacity:.6; }
+        .size-badge { display:inline-block; background:rgba(70,51,47,0.10); color:var(--brown); border-radius:5px; padding:2px 7px; font-size:11px; font-weight:700; }
+        @media(max-width:768px){ .hero h1{font-size:28px;} .doc-header{flex-direction:column;} .doc-meta{text-align:left;} .doc-cust-grid{grid-template-columns:1fr;} .doc-sigs{grid-template-columns:1fr;gap:30px;} .card-section{padding:20px 16px;} .footer-top{flex-direction:column;} .footer-tagline{text-align:left;} .footer-bottom{flex-direction:column;} }
+    </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+<div class="navbar-inner">
+    <a class="brand-logo" href="#">
+        <div class="doc-logo-box"><img src="img/Logo 1-01.jpg.jpeg" alt="Hot Puff Logo" style="width:100%;height:100%;object-fit:contain;border-radius:10px;"></div>
+        <div style="display:flex;flex-direction:column;line-height:1;">
+            <span class="brand-name">Hot Puff</span>
+            <span class="brand-tag">Catering</span>
+        </div>
+    </a>
+    <div class="navbar-actions">
+        <button class="btn-nav active-page" id="navQ" onclick="switchPage('q')"><i class="fa-solid fa-file-lines"></i> Quotation</button>
+        <button class="btn-nav" id="navI" onclick="switchPage('i')"><i class="fa-solid fa-file-invoice-dollar"></i> Invoice</button>
+    </div>
+</div>
+</nav>
+
+<!-- ========== QUOTATION PAGE ========== -->
+<div id="pageQ" class="page active">
+<section class="hero hero-q">
+    <div class="hero-content">
+        <h1>Quotation <span>Print System</span></h1>
+        <div class="hero-divider"></div>
+        <p>Professional Catering Quotations &middot; Instantly Generated</p>
+    </div>
+</section>
+<div class="main-wrap">
+    <div class="card-section">
+        <div class="section-header"><div class="section-icon"><i class="fa-solid fa-user"></i></div><h3 class="section-title">Customer Details</h3></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Customer Name</label><input type="text" id="q_name" class="form-control" placeholder="Full name"></div>
+            <div class="col-md-6"><label class="form-label">Phone Number</label><input type="text" id="q_phone" class="form-control" placeholder="+94 xx xxx xxxx"></div>
+            <div class="col-md-6"><label class="form-label">Customer ID</label><input type="text" id="q_custId" class="form-control" placeholder="e.g. CUS-001"></div>
+            <div class="col-md-6"><label class="form-label">Event Type</label><input type="text" id="q_event" class="form-control" placeholder="Wedding, Birthday, Corporate..."></div>
+            <div class="col-md-6"><label class="form-label">Event Date</label><input type="date" id="q_eventDate" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Transport Charge (LKR)</label><input type="number" id="q_transport" class="form-control" value="0" oninput="qCalc()"></div>
+            <div class="col-md-6"><label class="form-label">Quotation ID</label><input type="text" id="q_qid" class="form-control" placeholder="e.g. HPQ-001"></div>
+            <div class="col-md-6"><label class="form-label">Quotation Date</label><input type="date" id="q_qdate" class="form-control"></div>
+            <div class="col-12"><label class="form-label">Venue / Address</label><textarea id="q_addr" rows="2" class="form-control" placeholder="Full venue address"></textarea></div>
+        </div>
+    </div>
+    <div class="card-section">
+        <div class="section-header"><div class="section-icon"><i class="fa-solid fa-utensils"></i></div><h3 class="section-title">Food Item Selection</h3></div>
+        <div class="food-table-wrap">
+            <table class="food-tbl"><thead><tr><th style="width:180px">Category</th><th>Food Item</th><th style="width:90px">Qty</th><th style="width:120px">Unit Price</th><th style="width:120px">Total</th><th style="width:60px">Del</th></tr></thead>
+            <tbody id="qTbody"></tbody></table>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+            <button class="btn-primary-hp" onclick="addRow('q')"><i class="fa-solid fa-plus"></i> Add Menu Item</button>
+            <button class="btn-outline-hp" onclick="addCustom('q')"><i class="fa-solid fa-pen"></i> Add Custom Item</button>
+        </div>
+    </div>
+    <div class="card-section">
+        <div class="section-header"><div class="section-icon"><i class="fa-solid fa-calculator"></i></div><h3 class="section-title">Order Summary</h3></div>
+        <div class="totals-box totals-box-q">
+            <div class="totals-row"><span class="totals-label">Subtotal</span><span class="totals-val">LKR <span id="q_sub">0.00</span></span></div>
+            <div class="totals-row"><span class="totals-label">Discount</span><span class="totals-val"><div class="disc-wrap"><span style="opacity:.7">%</span><input type="number" id="q_disc" value="0" min="0" max="100" oninput="qCalc()"></div></span></div>
+            <div class="totals-row"><span class="totals-label">Transport Charge</span><span class="totals-val">LKR <span id="q_transDisp">0.00</span></span></div>
+            <div class="totals-row totals-grand" style="margin-top:8px;padding-top:14px;border-top:1px solid rgba(253,242,207,0.3);border-bottom:none;"><span class="totals-label">Grand Total</span><span class="totals-val">LKR <span id="q_grand">0.00</span></span></div>
+        </div>
+    </div>
+    <div class="action-row">
+        <button class="btn-primary-hp" onclick="genQuotation()"><i class="fa-solid fa-file-invoice"></i> Generate Quotation</button>
+        <button class="btn-success-hp" onclick="dlQ()"><i class="fa-solid fa-download"></i> Download PDF</button>
+        <button class="btn-secondary-hp" onclick="clearQ()"><i class="fa-solid fa-trash"></i> Clear Form</button>
+    </div>
+    <!-- Quotation Preview -->
+    <div id="qPreview" class="doc-preview">
+        <div class="watermark" id="qWM"></div>
+        <div class="doc-header doc-header-q">
+            <div class="doc-logo-area">
+                <div class="doc-logo-box"><img src="img/Logo 1-01.jpg.jpeg" alt="Hot Puff Logo" style="width:100%;height:100%;object-fit:contain;border-radius:10px;"></div>
+                <div class="doc-company"><h2>HOT PUFF</h2><p>Catering Services<br>&#128222; 072 &ndash; 87 50 163 &nbsp;|&nbsp; 075 &ndash; 11 96 550<br>&#9993; hotpuffcatering@gmail.com</p></div>
+            </div>
+            <div class="doc-meta">
+                <h3>QUOTATION</h3>
+                <p><strong>ID:</strong> <span id="qp_id"></span></p>
+                <p><strong>Date:</strong> <span id="qp_date"></span></p>
+                <div style="margin-top:10px;background:rgba(253,242,207,0.15);border-radius:8px;padding:6px 12px;font-size:12px;color:rgba(253,242,207,0.7);letter-spacing:1px;text-transform:uppercase;">Take . Eat . Enjoy</div>
+            </div>
+        </div>
+        <div class="doc-body">
+            <div class="doc-section-label">Billed To</div>
+            <div class="doc-cust-grid">
+                <div class="doc-cust-item"><strong>Name</strong><span id="qp_name"></span></div>
+                <div class="doc-cust-item"><strong>Event Type</strong><span id="qp_event"></span></div>
+                <div class="doc-cust-item"><strong>Phone</strong><span id="qp_phone"></span></div>
+                <div class="doc-cust-item"><strong>Event Date</strong><span id="qp_edate"></span></div>
+                <div class="doc-cust-item"><strong>Customer ID</strong><span id="qp_custid"></span></div>
+                <div class="doc-cust-item"><strong>Address</strong><span id="qp_addr"></span></div>
+            </div>
+            <div class="doc-divider"></div>
+            <div class="doc-section-label">Order Details</div>
+            <table class="doc-table"><thead><tr><th>#</th><th>Food Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody id="qp_items"></tbody></table>
+            <div class="doc-totals-wrap"><table class="doc-totals-tbl">
+                <tr><td>Subtotal</td><td>LKR <span id="qp_sub"></span></td></tr>
+                <tr><td>Discount</td><td>&minus; LKR <span id="qp_disc"></span></td></tr>
+                <tr><td>Transport Charge</td><td>LKR <span id="qp_trans"></span></td></tr>
+                <tr class="doc-grand-row"><td>Grand Total</td><td>LKR <span id="qp_grand"></span></td></tr>
+            </table></div>
+            <div class="doc-sigs">
+                <div class="doc-sig-box"><div style="height:50px;"></div><div class="doc-sig-line"></div><div class="doc-sig-name">Prepared By</div><div class="doc-sig-role">Operations Manager</div><div class="doc-sig-brand">Hot Puff Catering Services</div></div>
+                <div class="doc-sig-box"><div style="height:50px;"></div><div class="doc-sig-line"></div><div class="doc-sig-name">Customer Signature</div><div class="doc-sig-role">Acknowledged &amp; Accepted</div><div class="doc-sig-brand">&nbsp;</div></div>
+            </div>
+        </div>
+        <div class="doc-footer doc-footer-q"><p style="color:var(--brown);">"Thank you for choosing Hot Puff Catering Services"</p><small style="color:var(--brown-light);">This is a computer-generated quotation. Valid for 7 days from issue date.</small></div>
+    </div>
+</div>
+</div>
+
+<!-- ========== INVOICE PAGE ========== -->
+<div id="pageI" class="page">
+<section class="hero hero-i">
+    <div class="hero-content">
+        <h1>Invoice <span>Print System</span></h1>
+        <div class="hero-divider"></div>
+        <p>Professional Catering Invoices &middot; Instantly Generated</p>
+    </div>
+</section>
+<div class="main-wrap">
+    <div class="card-section inv">
+        <div class="section-header"><div class="section-icon inv"><i class="fa-solid fa-user"></i></div><h3 class="section-title">Customer Details</h3></div>
+        <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">Customer Name</label><input type="text" id="i_name" class="form-control" placeholder="Full name"></div>
+            <div class="col-md-6"><label class="form-label">Phone Number</label><input type="text" id="i_phone" class="form-control" placeholder="+94 xx xxx xxxx"></div>
+            <div class="col-md-6"><label class="form-label">Customer ID</label><input type="text" id="i_custId" class="form-control" placeholder="e.g. CUS-001"></div>
+            <div class="col-md-6"><label class="form-label">Invoice ID</label><input type="text" id="i_invId" class="form-control" placeholder="e.g. INV-001"></div>
+            <div class="col-md-6"><label class="form-label">Event Type</label><input type="text" id="i_event" class="form-control" placeholder="Wedding, Birthday, Corporate..."></div>
+            <div class="col-md-6"><label class="form-label">Event Date</label><input type="date" id="i_eventDate" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Transport Charge (LKR)</label><input type="number" id="i_transport" class="form-control" value="0" oninput="iCalc()"></div>
+            <div class="col-md-6"><label class="form-label">Invoice Date</label><input type="date" id="i_invDate" class="form-control"></div>
+            <div class="col-12"><label class="form-label">Venue / Address</label><textarea id="i_addr" rows="2" class="form-control" placeholder="Full venue address"></textarea></div>
+        </div>
+    </div>
+    <div class="card-section inv">
+        <div class="section-header"><div class="section-icon inv"><i class="fa-solid fa-utensils"></i></div><h3 class="section-title">Food Item Selection</h3></div>
+        <div class="food-table-wrap">
+            <table class="food-tbl inv"><thead><tr><th style="width:180px">Category</th><th>Food Item</th><th style="width:90px">Qty</th><th style="width:120px">Unit Price</th><th style="width:120px">Total</th><th style="width:60px">Del</th></tr></thead>
+            <tbody id="iTbody"></tbody></table>
+        </div>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;">
+            <button class="btn-primary-hp btn-inv" onclick="addRow('i')"><i class="fa-solid fa-plus"></i> Add Menu Item</button>
+            <button class="btn-outline-hp" onclick="addCustom('i')"><i class="fa-solid fa-pen"></i> Add Custom Item</button>
+        </div>
+    </div>
+    <div class="card-section inv">
+        <div class="section-header"><div class="section-icon inv"><i class="fa-solid fa-calculator"></i></div><h3 class="section-title">Order Summary</h3></div>
+        <div class="totals-box totals-box-i">
+            <div class="totals-row"><span class="totals-label">Subtotal</span><span class="totals-val">LKR <span id="i_sub">0.00</span></span></div>
+            <div class="totals-row"><span class="totals-label">Discount</span><span class="totals-val"><div class="disc-wrap"><span style="opacity:.7">%</span><input type="number" id="i_disc" value="0" min="0" max="100" oninput="iCalc()"></div></span></div>
+            <div class="totals-row"><span class="totals-label">Transport Charge</span><span class="totals-val">LKR <span id="i_transDisp">0.00</span></span></div>
+            <div class="totals-row"><span class="totals-label">Grand Total</span><span class="totals-val">LKR <span id="i_grand">0.00</span></span></div>
+            <div class="totals-row"><span class="totals-label">Advance Paid</span><span class="totals-val"><div class="disc-wrap"><span style="opacity:.7">LKR</span><input type="number" id="i_advance" value="0" min="0" oninput="iCalc()"></div></span></div>
+            <div class="totals-row totals-grand" style="margin-top:8px;padding-top:14px;border-top:1px solid rgba(253,242,207,0.3);border-bottom:none;"><span class="totals-label">Balance Due</span><span class="totals-val">LKR <span id="i_balance">0.00</span></span></div>
+        </div>
+    </div>
+    <div class="action-row">
+        <button class="btn-primary-hp btn-inv" onclick="genInvoice()"><i class="fa-solid fa-file-invoice"></i> Generate Invoice</button>
+        <button class="btn-success-hp" onclick="dlI()"><i class="fa-solid fa-download"></i> Download PDF</button>
+        <button class="btn-warning-hp" onclick="markAdvance()"><i class="fa-solid fa-hand-holding-dollar"></i> Advance Paid</button>
+        <button class="btn-info-hp" onclick="markFull()"><i class="fa-solid fa-circle-check"></i> Full Payment</button>
+        <button class="btn-secondary-hp" onclick="clearI()"><i class="fa-solid fa-trash"></i> Clear Form</button>
+    </div>
+    <!-- Invoice Preview -->
+    <div id="iPreview" class="doc-preview">
+        <div class="watermark" id="iWM"></div>
+        <div class="doc-header doc-header-i">
+            <div class="doc-logo-area">
+                <div class="doc-logo-box"><img src="img/Logo 1-01.jpg.jpeg" alt="Hot Puff Logo" style="width:100%;height:100%;object-fit:contain;border-radius:10px;"></div>
+                <div class="doc-company"><h2>HOT PUFF</h2><p>Catering Services<br>&#128222; 072 &ndash; 87 50 163 &nbsp;|&nbsp; 075 &ndash; 11 96 550<br>&#9993; hotpuffcatering@gmail.com</p></div>
+            </div>
+            <div class="doc-meta">
+                <h3>INVOICE</h3>
+                <p><strong>Invoice ID:</strong> <span id="ip_id"></span></p>
+                <p><strong>Date:</strong> <span id="ip_date"></span></p>
+                <div style="margin-top:10px;background:rgba(253,242,207,0.15);border-radius:8px;padding:6px 12px;font-size:12px;color:rgba(253,242,207,0.7);letter-spacing:1px;text-transform:uppercase;">Take . Eat . Enjoy</div>
+            </div>
+        </div>
+        <div class="doc-body">
+            <div class="doc-section-label">Billed To</div>
+            <div class="doc-cust-grid">
+                <div class="doc-cust-item"><strong>Name</strong><span id="ip_name"></span></div>
+                <div class="doc-cust-item"><strong>Event Type</strong><span id="ip_event"></span></div>
+                <div class="doc-cust-item"><strong>Phone</strong><span id="ip_phone"></span></div>
+                <div class="doc-cust-item"><strong>Event Date</strong><span id="ip_edate"></span></div>
+                <div class="doc-cust-item"><strong>Customer ID</strong><span id="ip_custid"></span></div>
+                <div class="doc-cust-item"><strong>Address</strong><span id="ip_addr"></span></div>
+            </div>
+            <div class="doc-divider"></div>
+            <div class="doc-section-label">Order Details</div>
+            <table class="doc-table inv"><thead><tr><th>#</th><th>Food Item</th><th>Category</th><th>Qty</th><th>Unit Price</th><th>Total</th></tr></thead><tbody id="ip_items"></tbody></table>
+            <div class="doc-totals-wrap"><table class="doc-totals-tbl">
+                <tr><td>Subtotal</td><td>LKR <span id="ip_sub"></span></td></tr>
+                <tr><td>Discount</td><td>&minus; LKR <span id="ip_disc"></span></td></tr>
+                <tr><td>Transport Charge</td><td>LKR <span id="ip_trans"></span></td></tr>
+                <tr><td>Grand Total</td><td>LKR <span id="ip_grand"></span></td></tr>
+                <tr><td>Advance Paid</td><td>&minus; LKR <span id="ip_advance"></span></td></tr>
+                <tr class="doc-grand-row"><td>Balance Due</td><td>LKR <span id="ip_balance"></span></td></tr>
+                <tr class="doc-grand-row"><td>Grand Total (Incl. Advance)</td><td>LKR <span id="ip_grand2"></span></td></tr>
+            </table></div>
+            <div class="doc-sigs">
+                <div class="doc-sig-box"><div style="height:50px;"></div><div class="doc-sig-line"></div><div class="doc-sig-name">Authorized By</div><div class="doc-sig-role">Operations Manager</div><div class="doc-sig-brand">Hot Puff Catering Services</div></div>
+                <div class="doc-sig-box"><div style="height:50px;"></div><div class="doc-sig-line"></div><div class="doc-sig-name">Customer Signature</div><div class="doc-sig-role">Received &amp; Confirmed</div><div class="doc-sig-brand">&nbsp;</div></div>
+            </div>
+        </div>
+        <div class="doc-footer doc-footer-i"><p style="color:var(--brown);">"Thank you for choosing Hot Puff Catering Services"</p><small style="color:var(--brown-light);">This is a computer-generated invoice. Please retain for your records.</small></div>
+    </div>
+</div>
+</div>
+
+<!-- SHARED FOOTER -->
+<footer class="site-footer">
+    <div class="footer-top">
+        <div class="footer-brand">
+            <div class="footer-logo-box"><img src="img/Logo 1-01.jpg.jpeg" alt="Hot Puff Logo" style="width:100%;height:100%;object-fit:contain;border-radius:10px;"></div>
+            <div class="footer-brand-text"><div class="fn">Hot Puff</div><div class="ft">Catering Services</div></div>
+        </div>
+        <div class="footer-contact">
+            <span><i class="fa-solid fa-phone"></i> 072 &ndash; 87 50 163</span>
+            <span><i class="fa-solid fa-phone"></i> 075 &ndash; 11 96 550</span>
+            <span><i class="fa-solid fa-envelope"></i> hotpuffcatering@gmail.com</span>
+        </div>
+        <div class="footer-tagline">"Take . Eat . Enjoy"<small>Premium Catering Services</small></div>
+    </div>
+    <div class="footer-bottom">
+        <div class="footer-copy">&copy; 2026 Hot Puff Catering Services. All rights reserved.</div>
+        <div class="footer-dev">
+            <span class="footer-dev-label">Designed &amp; Developed by</span>
+            <div class="footer-dots"><span></span><span></span><span></span></div>
+            <div class="footer-dev-name"><div class="dev-avatar">TK</div>Thenuka Kulathunga</div>
+        </div>
+    </div>
+</footer>
+
+<script>
+/* PAGE SWITCH */
+function switchPage(p){
+    document.getElementById('pageQ').classList.remove('active');
+    document.getElementById('pageI').classList.remove('active');
+    document.getElementById('navQ').classList.remove('active-page');
+    document.getElementById('navI').classList.remove('active-page');
+    document.getElementById('page'+p.toUpperCase()).classList.add('active');
+    document.getElementById('nav'+p.toUpperCase()).classList.add('active-page');
+    window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* MENU DATA */
+const menuData = {
+    "Rolls":[{n:"Vegetable Rolls",p:75},{n:"Egg Rolls",p:90},{n:"Fish Rolls",p:95},{n:"Chicken Rolls",p:125}],
+    "Spring Rolls":[{n:"Vegetable Spring Rolls",p:85},{n:"Chicken Spring Rolls",p:125}],
+    "Pastry":[{n:"Vegetable Pastry",p:125},{n:"Fish Pastry",p:150}],
+    "Cutlets":[{n:"Vegetable Cutlet",p:60},{n:"Fish Cutlet",p:80},{n:"Egg Cutlet",p:85}],
+    "Sandwiches":[{n:"Vegetable Sandwich",p:55},{n:"Egg Sandwich",p:60},{n:"Fish Sandwich",p:75},{n:"Cheese Sandwich",p:125}],
+    "Party Club Sandwiches":[{n:"Vegetable Club Sandwich",p:100},{n:"Cheese Club Sandwich",p:175}],
+    "Pizza":[{n:"Classic Cheese Mini Pizza",p:190},{n:"Cheese Cube Mini Pizza",p:250}],
+    "Burgers":[{n:"Egg Mini Burger",p:125},{n:"Chicken Mini Burger",p:160}],
+    "Buns":[{n:"Omelet Bun",p:120},{n:"Chicken Hot Dog",p:200}],
+    "Rotties":[{n:"Vegetable Roti",p:90},{n:"Fish Roti",p:110}],
+    "Cake Piece":[{n:"Piece Of Butter Cake",p:50},{n:"Piece Of Butter Icing Cake",p:55},{n:"Piece Of Ribbon Cake",p:55},{n:"Piece Of Chocolate Cake",p:60}],
+    "Food Pack":[{n:"Food Pack 1 (Butter Cake + Fish Cutlet + Egg Sandwich)",p:200},{n:"Food Pack 2 (Choco Cake + Fish Cutlet + Vege Sandwich)",p:210},{n:"Food Pack 3 (Choco Cake + Fish Roll + Egg Sandwich)",p:225},{n:"Food Pack 4 (Ribbon Cake + Fish Roll + Veg Cutlet + Egg Sandwich)",p:285}],
+    "Chicken Bite Plate":[{n:"Devilled Chicken (Regular)",p:1350},{n:"Devilled Chicken (Large)",p:1950},{n:"Stew Chicken (Regular)",p:1250},{n:"Stew Chicken (Large)",p:1750},{n:"Mongolian Chicken (Regular)",p:1550},{n:"Mongolian Chicken (Large)",p:2250},{n:"Fried Chicken Pieces 2 Pcs",p:500},{n:"Fried Chicken Pieces 4 Pcs",p:1000}],
+    "Beef Bite Plate":[{n:"Devilled Beef (Regular)",p:1650},{n:"Devilled Beef (Large)",p:2250},{n:"Stew Beef (Regular)",p:1475},{n:"Stew Beef (Large)",p:1975}],
+    "Prawns Bite Plate":[{n:"Devilled Prawns (Regular)",p:1800},{n:"Devilled Prawns (Large)",p:2500},{n:"Crispy Prawn Bite (Regular)",p:1700},{n:"Crispy Prawn Bite (Large)",p:3250}],
+    "Cuttle Fish Bite Plate":[{n:"Devilled Cuttle Fish (Regular)",p:1850},{n:"Devilled Cuttle Fish (Large)",p:2450},{n:"Hot Butter Cuttle Fish (Regular)",p:1450},{n:"Hot Butter Cuttle Fish (Large)",p:1950}],
+    "Vegetarian Bite Plate":[{n:"Devilled Chickpeas",p:900},{n:"Hot Butter Mushroom",p:700}],
+    "Mix Fried Rice":[{n:"Veggie Mix Basmati Fried Rice (Reg)",p:550},{n:"Veggie Mix Basmati Fried Rice (Lrg)",p:1050},{n:"Egg Mix Basmati Fried Rice (Reg)",p:600},{n:"Egg Mix Basmati Fried Rice (Lrg)",p:1150},{n:"Chicken Mix Basmati Fried Rice (Reg)",p:690},{n:"Chicken Mix Basmati Fried Rice (Lrg)",p:1350},{n:"Beef Mix Basmati Fried Rice (Reg)",p:990},{n:"Beef Mix Basmati Fried Rice (Lrg)",p:1950},{n:"Special Mix Basmati Fried Rice (Reg)",p:1550},{n:"Special Mix Basmati Fried Rice (Lrg)",p:3000}],
+    "Set Menu Rice":[{n:"Chicken Set Menu Basmati Rice (Reg)",p:1050},{n:"Chicken Set Menu Basmati Rice (Lrg)",p:2000},{n:"Beef Set Menu Basmati Rice (Reg)",p:1350},{n:"Beef Set Menu Basmati Rice (Lrg)",p:2900},{n:"Prawns Set Menu Basmati Rice (Reg)",p:1500},{n:"Prawns Set Menu Basmati Rice (Lrg)",p:2950}],
+    "Biriyani":[{n:"Chicken Biriyani 1 Person Pack",p:900},{n:"Chicken Biriyani 2 Person Pack",p:1750},{n:"Chicken Dum Biriyani 4 Person Pack",p:3750},{n:"Chicken Dum Biriyani 6 Person Pack",p:5500}],
+    "Yellow Rice":[{n:"Egg Yellow Rice 4 Person Pack",p:3550},{n:"Egg Yellow Rice 6 Person Pack",p:5300},{n:"Chicken Yellow Rice 4 Person Pack",p:4200},{n:"Chicken Yellow Rice 6 Person Pack",p:6300}],
+    "Spicy Rice":[{n:"Chicken Mix Spicy Rice (Reg)",p:1100},{n:"Chicken Mix Spicy Rice (Lrg)",p:2150},{n:"Beef Mix Spicy Rice (Reg)",p:1300},{n:"Beef Mix Spicy Rice (Lrg)",p:2550},{n:"Special Mix Spicy Rice (Reg)",p:1650},{n:"Special Mix Spicy Rice (Lrg)",p:3200}],
+    "Mix Fried Noodles":[{n:"Veggie Mix Fried Noodles (Reg)",p:550},{n:"Veggie Mix Fried Noodles (Lrg)",p:1000},{n:"Egg Mix Fried Noodles (Reg)",p:650},{n:"Egg Mix Fried Noodles (Lrg)",p:1200},{n:"Nai Miris Mix Fried Noodles (Reg)",p:650},{n:"Nai Miris Mix Fried Noodles (Lrg)",p:1200},{n:"Chicken Mix Fried Noodles (Reg)",p:700},{n:"Chicken Mix Fried Noodles (Lrg)",p:1300},{n:"Spicy Chicken Mix Fried Noodles (Reg)",p:750},{n:"Spicy Chicken Mix Fried Noodles (Lrg)",p:1450},{n:"Beef Mix Fried Noodles (Reg)",p:950},{n:"Beef Mix Fried Noodles (Lrg)",p:1750}],
+    "Set Menu Noodles":[{n:"Chicken Set Menu Noodles (Reg)",p:1000},{n:"Chicken Set Menu Noodles (Lrg)",p:1900},{n:"Beef Set Menu Noodles (Reg)",p:1350},{n:"Beef Set Menu Noodles (Lrg)",p:2650},{n:"Prawns Set Menu Noodles (Reg)",p:1450},{n:"Prawns Set Menu Noodles (Lrg)",p:2850}],
+    "Ramen Noodles":[{n:"Hot Puff Special Ramen Noodles (Reg)",p:950},{n:"Hot Puff Special Ramen Noodles (Lrg)",p:1850}],
+    "Nasi Goreng Rice":[{n:"Chicken Nasi Goreng (Reg)",p:1150},{n:"Chicken Nasi Goreng (Lrg)",p:2200},{n:"Chicken & Sausages Nasi Goreng (Reg)",p:1250},{n:"Chicken & Sausages Nasi Goreng (Lrg)",p:2450},{n:"Beef Nasi Goreng (Reg)",p:1450},{n:"Beef Nasi Goreng (Lrg)",p:2850}],
+    "Special Thai Rice":[{n:"Hot Puff Special Thai Rice (Reg)",p:980},{n:"Hot Puff Special Thai Rice (Lrg)",p:1950}],
+    "Kottu":[{n:"Vegetable Kottu (Reg)",p:520},{n:"Vegetable Kottu (Lrg)",p:980},{n:"Egg Kottu (Reg)",p:570},{n:"Egg Kottu (Lrg)",p:1100},{n:"Chicken Kottu (Reg)",p:680},{n:"Chicken Kottu (Lrg)",p:1350},{n:"Chicken Cheese Kottu (Reg)",p:920},{n:"Chicken Cheese Kottu (Lrg)",p:1800}],
+    "Fried Kottu":[{n:"Hot Puff Fried Chicken Kottu (Reg)",p:720},{n:"Hot Puff Fried Chicken Kottu (Lrg)",p:1400}],
+    "Paan Kottu":[{n:"Hot Puff Paan Kottu (Reg)",p:590},{n:"Hot Puff Paan Kottu (Lrg)",p:1150}],
+    "Pasta":[{n:"Egg Pasta (Reg)",p:650},{n:"Egg Pasta (Lrg)",p:1200},{n:"Cheese Pasta (Reg)",p:750},{n:"Cheese Pasta (Lrg)",p:1450},{n:"Chicken Pasta (Reg)",p:850},{n:"Chicken Pasta (Lrg)",p:1700},{n:"Chicken Cheese Pasta (Reg)",p:1050},{n:"Chicken Cheese Pasta (Lrg)",p:1950}],
+    "Submarine":[{n:"Chicken Submarine 2 Small",p:1500},{n:"Chicken Submarine 2 Large",p:2950},{n:"Beef Submarine 2 Small",p:1900},{n:"Beef Submarine 2 Large",p:3150}]
+};
+
+function catOpts(){let o='<option value="">— Category —</option>';for(let c in menuData)o+=`<option value="${c}">${c}</option>`;return o;}
+
+function addRow(px){
+    const tb=document.getElementById(px+'Tbody');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><select class="form-select cat-sel" onchange="loadItems(this,'${px}')">${catOpts()}</select></td>
+    <td><select class="form-select item-sel" onchange="setPrice(this,'${px}')"><option value="">— Item —</option></select></td>
+    <td><input type="number" class="form-control qty" value="1" min="1" oninput="calcRow(this,'${px}')"></td>
+    <td><input type="number" class="form-control price" readonly></td>
+    <td><input type="number" class="form-control total" readonly></td>
+    <td><button class="btn-danger-sm" onclick="delRow(this,'${px}')"><i class="fa-solid fa-xmark"></i></button></td>`;
+    tb.appendChild(tr);
+}
+
+function addCustom(px){
+    const tb=document.getElementById(px+'Tbody');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><input type="text" class="form-control" value="Custom" placeholder="Category"></td>
+    <td><input type="text" class="form-control cust-item" placeholder="Item description"></td>
+    <td><input type="number" class="form-control qty" value="1" min="1" oninput="calcCust(this,'${px}')"></td>
+    <td><input type="number" class="form-control price" placeholder="0" oninput="calcCust(this,'${px}')"></td>
+    <td><input type="number" class="form-control total" readonly></td>
+    <td><button class="btn-danger-sm" onclick="delRow(this,'${px}')"><i class="fa-solid fa-xmark"></i></button></td>`;
+    tb.appendChild(tr);
+}
+
+function loadItems(sel,px){
+    const cat=sel.value; const row=sel.closest('tr'); const is=row.querySelector('.item-sel');
+    is.innerHTML='<option value="">— Item —</option>';
+    if(!cat||!menuData[cat])return;
+    menuData[cat].forEach(x=>{ is.innerHTML+=`<option value="${x.p}">${x.n}</option>`; });
+}
+function setPrice(sel,px){
+    const row=sel.closest('tr');
+    row.querySelector('.price').value=sel.value;
+    row.querySelector('.total').value=(row.querySelector('.qty').value*sel.value).toFixed(2);
+    px==='q'?qCalc():iCalc();
+}
+function calcRow(inp,px){
+    const row=inp.closest('tr');
+    row.querySelector('.total').value=(row.querySelector('.qty').value*row.querySelector('.price').value).toFixed(2);
+    px==='q'?qCalc():iCalc();
+}
+function calcCust(inp,px){
+    const row=inp.closest('tr');
+    row.querySelector('.total').value=(row.querySelector('.qty').value*row.querySelector('.price').value).toFixed(2);
+    px==='q'?qCalc():iCalc();
+}
+function delRow(btn,px){ btn.closest('tr').remove(); px==='q'?qCalc():iCalc(); }
+
+function sumTotals(px){
+    let s=0; document.querySelectorAll('#'+px+'Tbody .total').forEach(t=>s+=Number(t.value)); return s;
+}
+
+function qCalc(){
+    const sub=sumTotals('q');
+    const disc=(sub*( Number(document.getElementById('q_disc').value)||0))/100;
+    const trans=Number(document.getElementById('q_transport').value)||0;
+    document.getElementById('q_sub').innerText=sub.toFixed(2);
+    document.getElementById('q_transDisp').innerText=trans.toFixed(2);
+    document.getElementById('q_grand').innerText=(sub-disc+trans).toFixed(2);
+}
+
+function iCalc(){
+    const sub=sumTotals('i');
+    const disc=(sub*(Number(document.getElementById('i_disc').value)||0))/100;
+    const trans=Number(document.getElementById('i_transport').value)||0;
+    const adv=Number(document.getElementById('i_advance').value)||0;
+    const grand=sub-disc+trans;
+    document.getElementById('i_sub').innerText=sub.toFixed(2);
+    document.getElementById('i_transDisp').innerText=trans.toFixed(2);
+    document.getElementById('i_grand').innerText=grand.toFixed(2);
+    document.getElementById('i_balance').innerText=(grand-adv).toFixed(2);
+}
+
+function buildItems(tbId,srcPx){
+    const tb=document.getElementById(tbId); tb.innerHTML=''; let n=1;
+    document.querySelectorAll('#'+srcPx+'Tbody tr').forEach(row=>{
+        const iSel=row.querySelector('.item-sel');
+        const cItem=row.querySelector('.cust-item');
+        let name='',cat='';
+        if(iSel){ const opt=iSel.options[iSel.selectedIndex]; name=opt&&opt.value?opt.text:''; const cs=row.querySelector('.cat-sel'); cat=cs?cs.value:''; }
+        else if(cItem){ name=cItem.value; const ci=row.querySelectorAll('input')[0]; cat=ci?ci.value:''; }
+        const qty=row.querySelector('.qty')?.value||0;
+        const price=row.querySelector('.price')?.value||0;
+        const total=row.querySelector('.total')?.value||0;
+        if(!name||!price)return;
+        tb.innerHTML+=`<tr><td style="color:#999;font-size:12px">${n++}</td><td>${name}</td><td style="font-size:12px;color:#888">${cat}</td><td>${qty}</td><td>LKR ${Number(price).toLocaleString('en-LK',{minimumFractionDigits:2})}</td><td>LKR ${Number(total).toLocaleString('en-LK',{minimumFractionDigits:2})}</td></tr>`;
+    });
+}
+
+const fmt=v=>Number(v).toLocaleString('en-LK',{minimumFractionDigits:2});
+
+function genQuotation(){
+    document.getElementById('qp_name').innerText=document.getElementById('q_name').value||'—';
+    document.getElementById('qp_phone').innerText=document.getElementById('q_phone').value||'—';
+    document.getElementById('qp_custid').innerText=document.getElementById('q_custId').value||'—';
+    document.getElementById('qp_event').innerText=document.getElementById('q_event').value||'—';
+    document.getElementById('qp_edate').innerText=document.getElementById('q_eventDate').value||'—';
+    document.getElementById('qp_addr').innerText=document.getElementById('q_addr').value||'—';
+    document.getElementById('qp_id').innerText=document.getElementById('q_qid').value||'—';
+    document.getElementById('qp_date').innerText=document.getElementById('q_qdate').value||'—';
+    buildItems('qp_items','q');
+    const sub=Number(document.getElementById('q_sub').innerText)||0;
+    const discPct=Number(document.getElementById('q_disc').value)||0;
+    const discAmt=(sub*discPct)/100;
+    const trans=Number(document.getElementById('q_transport').value)||0;
+    document.getElementById('qp_sub').innerText=fmt(sub);
+    document.getElementById('qp_disc').innerText=fmt(discAmt);
+    document.getElementById('qp_trans').innerText=fmt(trans);
+    document.getElementById('qp_grand').innerText=fmt(Number(document.getElementById('q_grand').innerText));
+    const pv=document.getElementById('qPreview'); pv.style.display='block';
+    setTimeout(()=>pv.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function genInvoice(){
+    document.getElementById('ip_name').innerText=document.getElementById('i_name').value||'—';
+    document.getElementById('ip_phone').innerText=document.getElementById('i_phone').value||'—';
+    document.getElementById('ip_custid').innerText=document.getElementById('i_custId').value||'—';
+    document.getElementById('ip_event').innerText=document.getElementById('i_event').value||'—';
+    document.getElementById('ip_edate').innerText=document.getElementById('i_eventDate').value||'—';
+    document.getElementById('ip_addr').innerText=document.getElementById('i_addr').value||'—';
+    document.getElementById('ip_id').innerText=document.getElementById('i_invId').value||'—';
+    document.getElementById('ip_date').innerText=document.getElementById('i_invDate').value||'—';
+    buildItems('ip_items','i');
+    const sub=Number(document.getElementById('i_sub').innerText)||0;
+    const discPct=Number(document.getElementById('i_disc').value)||0;
+    const discAmt=(sub*discPct)/100;
+    const trans=Number(document.getElementById('i_transport').value)||0;
+    const adv=Number(document.getElementById('i_advance').value)||0;
+    const grand=sub-discAmt+trans;
+    document.getElementById('ip_sub').innerText=fmt(sub);
+    document.getElementById('ip_disc').innerText=fmt(discAmt);
+    document.getElementById('ip_trans').innerText=fmt(trans);
+    document.getElementById('ip_grand').innerText=fmt(grand);
+    document.getElementById('ip_advance').innerText=fmt(adv);
+    document.getElementById('ip_balance').innerText=fmt(grand-adv);
+    document.getElementById('ip_grand2').innerText=fmt(grand);
+    const pv=document.getElementById('iPreview'); pv.style.display='block';
+    setTimeout(()=>pv.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function markAdvance(){ genInvoice(); const wm=document.getElementById('iWM'); wm.innerText='ADVANCE PAID'; wm.className='watermark advance'; }
+function markFull(){ genInvoice(); const wm=document.getElementById('iWM'); wm.innerText='FULLY PAID'; wm.className='watermark fullpaid'; }
+
+const pdfOpt=(fn)=>({ margin:0.3, filename:fn, image:{type:'jpeg',quality:1}, html2canvas:{scale:3,useCORS:true,scrollY:0}, jsPDF:{unit:'in',format:'a4',orientation:'portrait'} });
+function dlQ(){ genQuotation(); setTimeout(()=>html2pdf().set(pdfOpt('HotPuff-Quotation.pdf')).from(document.getElementById('qPreview')).save(),700); }
+function dlI(){ genInvoice(); setTimeout(()=>html2pdf().set(pdfOpt('HotPuff-Invoice.pdf')).from(document.getElementById('iPreview')).save(),700); }
+
+function clearQ(){
+    ['q_name','q_phone','q_custId','q_event','q_eventDate','q_addr','q_qid','q_qdate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+    document.getElementById('q_disc').value=0; document.getElementById('q_transport').value=0;
+    document.getElementById('qTbody').innerHTML=''; document.getElementById('qPreview').style.display='none';
+    qCalc(); addRow('q');
+}
+function clearI(){
+    ['i_name','i_phone','i_custId','i_invId','i_event','i_eventDate','i_addr','i_invDate'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+    document.getElementById('i_disc').value=0; document.getElementById('i_transport').value=0; document.getElementById('i_advance').value=0;
+    document.getElementById('iTbody').innerHTML=''; document.getElementById('iPreview').style.display='none';
+    document.getElementById('iWM').className='watermark'; iCalc(); addRow('i');
+}
+
+addRow('q'); addRow('i');
+</script>
+</body>
+</html>
